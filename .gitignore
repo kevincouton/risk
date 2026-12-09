@@ -8,3 +8,4 @@ web/dist
 .env
 .env.*
 !.env.example
+.local-ci/
