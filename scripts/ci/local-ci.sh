@@ -112,6 +112,10 @@ done
 ROOT_RUST=0
 if [ -f "$ROOT/Cargo.toml" ] || [ -d "$ROOT/crates" ]; then ROOT_RUST=1; fi
 HAS_WEB=0; [ -f "$ROOT/web/package.json" ] && HAS_WEB=1
+GO_DIRS=()
+for d in api; do
+  [ -f "$ROOT/$d/go.mod" ] && GO_DIRS+=("$d")
+done
 HAS_CONTRACT=0; [ -f "$ROOT/contract/verify.py" ] && HAS_CONTRACT=1
 
 # ------------------------------------------------------------------ jobs ----
@@ -133,6 +137,15 @@ job_rust_root() {
   )
 }
 
+job_go_api() {
+  ( cd api && \
+    run_step "go build ./..." go build ./... && \
+    run_step "go vet ./..." go vet ./... && \
+    run_step "go test -race ./..." go test -race ./... && \
+    run_step "go test -tags=integration ./..." go test -tags=integration ./... \
+  )
+}
+
 job_web() {
   ( cd web && \
     { if [ "${FORCE_NPM_CI:-0}" != 1 ] && [ -f node_modules/.package-lock.json ] \
@@ -143,6 +156,7 @@ job_web() {
       fi; } && \
     { if has_script . check; then run_step "npm run check" npm run check
       elif has_script . lint; then run_step "npm run lint" npm run lint
+      elif npx --no-install vp --version >/dev/null 2>&1; then run_step "npx vp check" npx vp check
       else echo "── no check/lint script (skip)"; fi; } && \
     { if has_script . test; then run_step "npm test" npm test
       else echo "── no test script (skip)"; fi; } && \
@@ -237,6 +251,7 @@ for d in "${RUST_DIRS[@]:-}"; do
   JOBS="$JOBS rust-${d//-/_}"
 done
 [ "$ROOT_RUST" = 1 ] && JOBS="$JOBS rust-root"
+[ "${#GO_DIRS[@]}" -gt 0 ] && JOBS="$JOBS go-api"
 [ "$HAS_WEB" = 1 ] && JOBS="$JOBS web"
 JOBS="$JOBS security secrets zizmor"
 [ "$HAS_CONTRACT" = 1 ] && JOBS="$JOBS contract"
