@@ -224,8 +224,8 @@ job_zizmor() {
 
 job_contract() {
   local port b bin=""
-  port="$(free_port 18113)"
-  [ -n "$port" ] || { echo "no free port in 18113.. — FAILED"; return 1; }
+  port="$(free_port 18513)"
+  [ -n "$port" ] || { echo "no free port in 18513.. — FAILED"; return 1; }
   # binary name differs per repo (server, api, ...) — override with
   # CONTRACT_BIN=<name>; otherwise auto-detect common names.
   for b in "${CONTRACT_BIN:-}" server api; do
