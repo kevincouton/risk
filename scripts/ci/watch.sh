@@ -89,6 +89,14 @@ PY
 
 run_once() {
   local why="$1"
+  # Serialize runs across daemon/manual invocations: a second trigger while
+  # a run is in flight skips (the holder's run already covers the tree state;
+  # the next fingerprint change re-triggers).
+  exec 9>"$STATE/run.lock"
+  if ! flock -n 9; then
+    echo "[$(date -u +%FT%TZ)] run skipped (another run holds the lock): $why"
+    return 0
+  fi
   echo "[$(date -u +%FT%TZ)] run triggered: $why"
   write_daemon_json running "reason=$why"
   if "$LOCAL_CI" >"$LATEST_LOG" 2>&1; then
