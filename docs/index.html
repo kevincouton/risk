@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>risk — dependency risk scoring for open-source supply chains</title>
+<meta name="description" content="Risk scores open-source dependencies on release trajectory, maintenance signals, and documentation quality, producing green/yellow/red/critical verdicts.">
+<meta property="og:title" content="risk — dependency risk scoring for open-source supply chains">
+<meta property="og:description" content="Risk scores open-source dependencies on release trajectory, maintenance signals, and documentation quality, producing green/yellow/red/critical verdicts.">
+<meta property="og:type" content="website">
+<style>
+:root { --bg:#0d1117; --panel:#161b22; --border:#2d333b; --text:#e6edf3; --dim:#9da7b3;
+        --accent:#3fb950; --accent2:#58a6ff; --chip:#21262d; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+       font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+a { color:var(--accent2); text-decoration:none; }
+a:hover { text-decoration:underline; }
+code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+header.hero { padding:44px 0 24px; border-bottom:1px solid var(--border); }
+.badge { display:inline-block; font-size:11.5px; border-radius:999px; padding:3px 10px;
+         background:var(--chip); border:1px solid var(--border); color:var(--dim); margin-right:6px; }
+.badge.accent { color:var(--accent); border-color:var(--accent); }
+h1 { font-size:32px; margin:12px 0 8px; letter-spacing:-0.02em; }
+h1 .accent { color:var(--accent); }
+.tagline { color:var(--dim); font-size:17px; margin:0 0 20px; max-width:780px; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; }
+.btn { display:inline-block; padding:9px 16px; border-radius:8px; font-weight:600; font-size:14px;
+       border:1px solid var(--border); background:var(--panel); color:var(--text); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#0d1117; }
+.btn:hover { text-decoration:none; filter:brightness(1.12); }
+nav.top { position:sticky; top:0; z-index:10; background:rgba(13,17,23,.92); backdrop-filter:blur(6px);
+          border-bottom:1px solid var(--border); }
+nav.top .wrap { display:flex; gap:22px; flex-wrap:wrap; padding-top:11px; padding-bottom:11px; font-size:13.5px; }
+nav.top a { color:var(--dim); } nav.top a:hover { color:var(--text); text-decoration:none; }
+main { padding:28px 0 56px; }
+h2 { font-size:21px; margin:36px 0 12px; }
+.grid { display:grid; gap:14px; }
+.g2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.g3 { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+.g4 { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
+.card h3 { margin:0 0 6px; font-size:16.5px; }
+.card p { color:var(--dim); margin:6px 0 0; font-size:14px; }
+.card .meta { font-size:12px; color:var(--dim); margin-top:10px; }
+pre { background:#0b0f14; border:1px solid var(--border); border-radius:10px; padding:14px 16px;
+      overflow-x:auto; font-size:13.5px; line-height:1.55; margin:10px 0 0; }
+pre .k { color:var(--accent); }
+.layers { display:flex; flex-direction:column; gap:8px; }
+.layer { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px;
+         font-size:14px; }
+.layer b { color:var(--accent); }
+.muted { color:var(--dim); font-size:13.5px; }
+footer { border-top:1px solid var(--border); padding:22px 0 40px; color:var(--dim); font-size:13px; }
+input[type=text] { background:var(--bg); border:1px solid var(--border); color:var(--text);
+                   border-radius:8px; padding:9px 12px; font-size:14px; width:100%; }
+label.chk { display:inline-flex; align-items:center; gap:7px; margin:6px 14px 0 0; font-size:14px; color:var(--dim); cursor:pointer; }
+input[type=range] { width:100%; accent-color:var(--accent); }
+.score-big { font-size:42px; font-weight:700; color:var(--accent); }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <span class="badge accent">Rust + Nuxt 4</span>
+  <h1><span class="accent">risk</span></h1>
+  <p class="tagline">Risk analytics for open-source dependencies: release trajectory, maintenance signals, and documentation quality turned into green, yellow, red, or critical verdicts.</p>
+  <div class="actions"><a class="btn primary" href="https://github.com/kevincouton/risk" target="_blank" rel="noopener">View on GitHub</a><a class="btn " href="https://risk.lucanian.app" target="_blank" rel="noopener">risk.lucanian.app (live service)</a></div>
+</div></header>
+<nav class="top"><div class="wrap"><a href="#verdicts">Verdicts</a><a href="#status">Status</a><a href="#stack">Stack</a></div></nav>
+<main><div class="wrap">
+
+<h2 id="verdicts">Four verdicts, three signal families</h2>
+<p class="muted">Risk scores open-source dependencies on release trajectory, maintenance signals, and documentation quality, then maps the score onto a four-level traffic-light scale.</p>
+<div class="grid g4">
+  <div class="card"><h3><span class="dot" style="background:#3fb950"></span>Green</h3><p>Healthy release cadence and maintenance signals; solid documentation.</p></div>
+  <div class="card"><h3><span class="dot" style="background:#d29922"></span>Yellow</h3><p>Emerging maintenance or release-trajectory warning signs to watch.</p></div>
+  <div class="card"><h3><span class="dot" style="background:#f85149"></span>Red</h3><p>Degraded maintenance or release signals that warrant review before upgrade.</p></div>
+  <div class="card"><h3><span class="dot" style="background:#a371f7"></span>Critical</h3><p>Highest-risk verdict — act before depending on or updating to the release.</p></div>
+</div>
+
+<h2 id="status">Honest project status</h2>
+<div class="grid g2">
+  <div class="card"><h3>Implemented</h3><p>The scoring engine, a Rust REST backend backed by SQLite, and the Nuxt 4 + Tailwind web frontend. The repository carries a Go-to-Rust chassis parity contract suite: 35 parity cases and 5 redesign deltas verified against golden fixtures with a pure-stdlib Python runner.</p></div>
+  <div class="card"><h3>Planned next</h3><p>The data-ingestion pipeline — <code>deps.dev</code> and GitHub collectors feeding real dependency telemetry into the scoring engine. Status in the repo README is explicitly <b>early development</b>.</p></div>
+</div>
+
+<h2 id="stack">Architecture &amp; stack</h2>
+<div class="layers">
+  <div class="layer"><b>Frontend</b> — Nuxt 4 (Vite+, Tailwind CSS) in <code>web/</code></div>
+  <div class="layer"><b>Backend</b> — Rust REST service + SQLite in <code>service/</code> (<code>chassis</code> and <code>server</code> crates)</div>
+  <div class="layer"><b>Parity contract</b> — golden fixtures captured from the Go chassis; <code>contract/verify.py</code> diffs Rust behaviour against them, with Stripe failing closed offline</div>
+  <div class="layer"><b>Deployment</b> — systemd unit + Caddy reverse proxy; target domain <code>risk.lucanian.app</code></div>
+</div>
+
+</div></main>
+<footer><div class="wrap">Built by Kevin Couton &middot; Part of the
+<a href="https://kevincouton.github.io/">kevincouton.github.io</a> project family.</div></footer>
+
+</body></html>
